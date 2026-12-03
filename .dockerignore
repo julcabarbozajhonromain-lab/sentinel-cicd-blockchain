@@ -1,0 +1,8 @@
+node_modules
+.git
+.env
+data/
+data-runtime/
+data-live/
+monitoring/.env
+*.tmp

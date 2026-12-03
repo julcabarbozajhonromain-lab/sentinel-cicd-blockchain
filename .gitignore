@@ -1,0 +1,8 @@
+node_modules/
+.env
+monitoring/.env
+data/*.json
+data/*.enc
+data-runtime/
+data-live/
+Documentos/

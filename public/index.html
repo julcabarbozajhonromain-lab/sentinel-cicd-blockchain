@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#21448A">
+<title>Sentinel · Observabilidad CI/CD</title>
+<style>
+:root{
+  --navy:#21448A;--navy-deep:#183166;--slate-dark:#263244;--gold:#F7D154;--gold-hover:#F3C532;
+  --bg:#FDF9E7;--surface:#FFFFFF;--surface2:#F4F7FB;--line:#D3DCE6;--line-strong:#B8C5D6;
+  --text:#1D304D;--muted:#5E6E85;--lime:#16803C;--red:#D93838;--amber:#B45309;--orange:#E86A2C;
+  --mono:Consolas,"Cascadia Code",monospace;--sans:"Plus Jakarta Sans","Segoe UI",system-ui,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans);min-height:100vh}
+button,input{font:inherit}
+button{color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;transition:background .15s,border-color .15s}
+button:hover{background:var(--surface2);border-color:var(--navy)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.topbar{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold);position:sticky;top:0;z-index:40}
+.shell{max-width:1440px;margin:auto;padding:0 24px}
+.top{height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand,.right,.chips{display:flex;align-items:center;gap:10px}
+.mark{width:34px;height:34px;background:var(--orange);color:#fff;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:16px;box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.brand b{letter-spacing:.05em;font-size:16px;color:#fff}
+.brand small{display:block;color:#B8CCF0;font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.nav-tabs{display:flex;align-items:stretch;height:62px;gap:4px}
+.nav-tab{display:flex;align-items:center;padding:0 16px;color:#D7E4FA;text-decoration:none;font-weight:700;font-size:13px}
+.nav-tab:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-tab.active{background:var(--gold);color:var(--navy-deep)}
+.topbar .chip{background:var(--gold);color:var(--navy-deep);border:0;font-weight:800;font-size:11px;padding:5px 10px}
+.topbar button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);font-size:12px}
+.topbar button:hover{background:rgba(255,255,255,.22);border-color:#fff}
+.chip,.tag{border:1px solid var(--line-strong);border-radius:99px;padding:3px 9px;color:var(--muted);font-size:10.5px;font-weight:700;background:var(--surface2)}
+.page{padding-top:22px;padding-bottom:48px}
+.eyebrow{font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--navy);gap:12px;flex-wrap:wrap}
+.title h1{font-size:28px;font-weight:900;letter-spacing:-.025em;margin:4px 0 2px;color:var(--navy-deep)}
+.muted,.title p{color:var(--muted);font-size:12.5px;margin:0}
+.status{color:var(--lime);font:700 11.5px var(--mono);background:#EAF8EE;border:1px solid #9EE0B5;padding:5px 11px;border-radius:99px}
+.status.red{color:var(--red);background:#FEF0F0;border-color:#F5B5B5}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 10px rgba(24,49,102,.04)}
+.card{padding:15px}
+.label{font:700 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.value{font-size:26px;font-weight:900;margin:6px 0 4px;color:var(--navy-deep);font-variant-numeric:tabular-nums}
+.hint{font-size:11px;color:var(--muted)}
+.lime{color:var(--lime)}
+.red{color:var(--red)}
+.panels{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}
+.panel{padding:17px;margin-top:12px}
+.panels .panel{margin-top:0}
+.head{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.head h2{font-size:14px;font-weight:900;margin:0;color:var(--navy-deep);text-transform:uppercase;letter-spacing:.03em}
+.head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.chart{width:100%;height:180px}
+.gridline{stroke:#DCE4EE;stroke-width:1}
+.axis{fill:#5E6E85;font:10px var(--mono)}
+.line{fill:none;stroke:var(--navy);stroke-width:2.5}
+.okbar{fill:#16803C}
+.badbar{fill:#D93838}
+.scroll{overflow:auto}
+table{width:100%;min-width:730px;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:var(--surface2)}
+.mono{font-family:var(--mono);font-size:11px}
+.accepted{color:var(--lime);background:#EAF8EE;border-color:#9EE0B5}
+.rejected{color:var(--red);background:#FEF0F0;border-color:#F5B5B5}
+.foot{font-size:11px;color:var(--muted);margin-top:10px}
+.login{max-width:430px;margin:60px auto;padding:26px;border:1.5px solid var(--navy);box-shadow:0 12px 30px rgba(24,49,102,.10)}
+.login h1{font-size:22px;margin:6px 0;color:var(--navy-deep)}
+.login label{display:block;color:var(--muted);font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;margin:13px 0 5px}
+.login input{width:100%;padding:10px 12px;background:var(--surface2);color:var(--text);border:1.5px solid var(--line-strong);border-radius:8px}
+.login button{margin-top:16px;background:var(--gold);color:var(--navy-deep);border:1.5px solid #D9B02E;font-weight:800;width:100%;padding:10px;box-shadow:0 2px 0 #D9B02E}
+.login button:hover{background:var(--gold-hover)}
+.login .password-wrap{position:relative}
+.login .password-wrap input{padding-right:48px}
+.login .password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:7px;margin:0;background:transparent;color:var(--muted);border:0;box-shadow:none;display:grid;place-items:center}
+.login .password-toggle:hover{color:var(--navy);background:transparent}
+.login .password-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+.scenario-out{font-size:12px}
+.scenario-out li{margin:5px 0}
+#run-scenarios{background:var(--gold);color:var(--navy-deep);border-color:#D9B02E;font-weight:800}
+#run-scenarios:hover{background:var(--gold-hover)}
+@media(max-width:900px){.shell{padding:0 18px}.grid{grid-template-columns:repeat(2,1fr)}.panels{grid-template-columns:1fr}}
+@media(max-width:560px){.shell{padding:0 13px}.top{height:auto;min-height:62px;padding:8px 0;flex-wrap:wrap}.title{align-items:start;flex-direction:column}.grid{gap:7px}.card{padding:11px}.value{font-size:22px}.chip{display:none}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="top shell"><div class="brand"><div class="mark">S</div><div><b>SENTINEL OPERATIONS</b><small>Observabilidad y QA de CI/CD · Lima 2026</small></div></div><nav class="nav-tabs"><span class="nav-tab active">Panel Principal</span><a class="nav-tab" href="/simulator.html">Simulador 3D · Jurados</a></nav><div class="right"><span id="who" class="chip hidden"></span><button id="refresh" class="hidden">Actualizar</button><button id="logout" class="hidden">Salir</button></div></div></header>
+<main class="shell page">
+  <section id="login" class="panel login"><div class="eyebrow">Acceso controlado</div><h1>Iniciar sesión</h1><p class="muted">Ingresa con la cuenta del sistema.</p><form id="login-form"><label for="username">Usuario</label><input id="username" autocomplete="username" required><label for="password">Contraseña</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" required><button id="toggle-password" class="password-toggle" type="button" aria-label="Ver clave" aria-pressed="false" title="Ver clave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button type="submit">Entrar</button><p id="login-error" class="red" role="alert"></p></form></section>
+  <div id="dashboard" class="hidden">
+    <div class="title"><div><div class="eyebrow">Calidad · seguridad · entrega</div><h1>Operación del pipeline</h1><p>Paquetes CI verificados y actividad observada en esta instancia.</p></div><div id="ledger" class="status" role="status">Comprobando ledger…</div></div>
+    <section class="grid" aria-label="Métricas de operación"><article class="card"><div class="label">Solicitudes por minuto</div><div id="req" class="value">—</div><div class="hint">Ventana móvil de 60 segundos</div></article><article class="card"><div class="label">Latencia p95</div><div id="latency" class="value">—</div><div class="hint">Ventana móvil de 60 segundos</div></article><article class="card"><div class="label">CPU del proceso</div><div id="cpu" class="value">—</div><div class="hint">Muestra de Node.js</div></article><article class="card"><div class="label">Memoria residente</div><div id="memory" class="value">—</div><div class="hint">Proceso Node.js</div></article></section>
+    <section class="grid" style="margin-top:11px" aria-label="Resultados QA"><article class="card"><div class="label">Intentos de CI</div><div id="attempts" class="value">0</div><div class="hint">Eventos por paquete: <b id="required">10</b></div></article><article class="card"><div class="label">Paquetes aceptados</div><div id="accepted" class="value lime">0</div><div class="hint">Digest verificado y almacenado</div></article><article class="card"><div class="label">Paquetes rechazados</div><div id="rejected" class="value red">0</div><div class="hint">Paquete no publicado</div></article><article class="card"><div class="label">Errores HTTP 5xx</div><div id="errors" class="value">0</div><div class="hint">Último minuto</div></article></section>
+    <section class="grid" style="margin-top:11px;grid-template-columns:repeat(3,minmax(0,1fr))" aria-label="Indicadores ISO/IEC 25023:2016"><article class="card"><div class="label">ISO 25023 · SAc-1-G (Pista auditoría)</div><div id="iso-sac" class="value lime">—</div><div class="hint">X = A / B · Accesos auditados</div></article><article class="card"><div class="label">ISO 25023 · MAn-1-G (Registros sistema)</div><div id="iso-man" class="value lime">—</div><div class="hint">X = A / B · Eventos obligatorios</div></article><article class="card"><div class="label">ISO 25023 · SIn-1-G (Integridad artefactos)</div><div id="iso-sin" class="value lime">—</div><div class="hint">X = 1 − A / B · Sin alterados en prod</div></article></section>
+    <section class="panel"><div class="head"><div><h2>Actividad de commits en CI</h2><p>Commits unicos recibidos por Sentinel desde pipelines, ultimos 7 dias</p></div></div><div class="grid"><article class="card"><div class="label">Commits unicos (7 dias)</div><div id="commit-count" class="value">0</div><div class="hint">Por repositorio y SHA</div></article><article class="card"><div class="label">Builds recibidos</div><div id="build-count" class="value">0</div></article><article class="card"><div class="label">Aprobados</div><div id="commit-accepted" class="value lime">0</div></article><article class="card"><div class="label">Repositorios activos</div><div id="repo-count" class="value">0</div></article></div><svg id="commit-chart" class="chart" viewBox="0 0 700 180" role="img" aria-label="Commits unicos por dia"></svg><div class="scroll"><table><thead><tr><th>Repositorio</th><th>Commits unicos</th><th>Builds</th><th>Aprobados</th><th>Rechazados</th><th>Actividad mas reciente</th></tr></thead><tbody id="repo-commit-rows"></tbody></table></div><div class="foot">Solo cuenta commits recibidos por los pipelines que envian datos al gate Sentinel.</div></section>
+    <div class="panels"><section class="panel"><div class="head"><div><h2>Picos de solicitudes</h2><p>Solicitudes por minuto · última hora</p></div></div><svg id="request-chart" class="chart" viewBox="0 0 700 180" role="img" aria-label="Solicitudes por minuto"></svg></section><section class="panel"><div class="head"><div><h2>Decisiones QA</h2><p>Paquetes aceptados y rechazados por minuto</p></div></div><svg id="release-chart" class="chart" viewBox="0 0 470 180" role="img" aria-label="Decisiones QA"></svg></section></div>
+    <section class="panel"><div class="head"><div><h2>Antes · durante · después</h2><p>Duración, bytes y eventos medidos en el gate por fase</p></div></div><div class="scroll"><table><thead><tr><th>Fase</th><th>Muestras</th><th>Media ms</th><th>p95 ms</th><th>Eventos</th><th>Bytes</th><th>Aceptados</th><th>Rechazados</th></tr></thead><tbody id="phase-rows"></tbody></table></div></section>
+    <section id="security-panel" class="panel hidden"><div class="head"><div><h2>Ensayos de seguridad aislados</h2><p>Fixtures en memoria: no modifican paquetes aprobados ni ledger.</p></div><button id="run-scenarios">Ejecutar 3 escenarios</button></div><div id="scenario-out" class="scenario-out muted" role="status">Disponible para roles QA y administrador.</div></section>
+    <section class="panel"><div class="head"><div><h2>Entregas recientes</h2><p>Los escenarios de seguridad se muestran por separado.</p></div><span id="updated" class="chip">—</span></div><div class="scroll"><table><thead><tr><th>Run</th><th>Repositorio</th><th>Commit</th><th>SHA-256</th><th>Eventos</th><th>Resultado</th><th>Fecha</th></tr></thead><tbody id="rows"></tbody></table></div><div class="foot">Un rechazo conserva la evidencia y la causa; el paquete rechazado no se almacena.</div></section>
+    <div class="foot">Prometheus: <code>/metrics</code> · Fases: <code>/api/metrics/phases</code> · Reportes auditables disponibles para rol auditor.</div>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s), TOKEN='sentinel_access';let currentUser=null;
+$('#toggle-password').addEventListener('click',()=>{const input=$('#password'),show=input.type==='password';input.type=show?'text':'password';const label=show?'Ocultar clave':'Ver clave';$('#toggle-password').setAttribute('aria-label',label);$('#toggle-password').setAttribute('title',label);$('#toggle-password').setAttribute('aria-pressed',String(show))});
+function setAuthenticated(user){currentUser=user;document.body.classList.toggle('authenticated',!!user);$('#login').classList.toggle('hidden',!!user);$('#dashboard').classList.toggle('hidden',!user);$('#who').classList.toggle('hidden',!user);$('#refresh').classList.toggle('hidden',!user);$('#logout').classList.toggle('hidden',!user);if(user){$('#who').textContent=`${user.username} · ${user.role}`;$('#security-panel').classList.toggle('hidden',!['admin','qa'].includes(user.role));}}
+function logout(){sessionStorage.removeItem(TOKEN);setAuthenticated(null)}
+async function api(url,options={}){const token=sessionStorage.getItem(TOKEN);const headers={...(options.headers||{})};if(token)headers.Authorization=`Bearer ${token}`;const r=await fetch(url,{...options,headers});if(r.status===401){logout();throw Error('Sesión caducada. Inicia sesión otra vez.')}const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||`HTTP ${r.status}`);return data}
+function svgChart(id,data,key,width){const svg=$(id);svg.replaceChildren();const ns='http://www.w3.org/2000/svg',left=34,right=8,top=8,bottom=24,w=width-left-right,h=180-top-bottom,n=Math.max(1,data.length),values=data.map(x=>x[key]||0),max=Math.max(1,...values);for(let i=0;i<4;i++){const y=top+h*i/3,l=document.createElementNS(ns,'line');l.setAttribute('x1',left);l.setAttribute('x2',width-right);l.setAttribute('y1',y);l.setAttribute('y2',y);l.setAttribute('class','gridline');svg.append(l);const t=document.createElementNS(ns,'text');t.setAttribute('x',left-6);t.setAttribute('y',y+3);t.setAttribute('text-anchor','end');t.setAttribute('class','axis');t.textContent=Math.round(max*(1-i/3));svg.append(t)}if(key==='requests'||key==='commits'){const p=values.map((v,i)=>`${left+(n===1?w/2:i*w/(n-1))},${top+h-v/max*h}`).join(' '),line=document.createElementNS(ns,'polyline');line.setAttribute('points',p);line.setAttribute('class','line');svg.append(line)}else{const bw=Math.max(2,w/n*.28);data.forEach((d,i)=>[['accepted','okbar',0],['rejected','badbar',bw+2]].forEach(([k,c,o])=>{const v=d[k]||0,r=document.createElementNS(ns,'rect');r.setAttribute('x',left+i*w/n+w/n*.22+o);r.setAttribute('y',top+h-v/max*h);r.setAttribute('width',bw);r.setAttribute('height',v?Math.max(1,v/max*h):0);r.setAttribute('class',c);svg.append(r)}))}}
+function renderRows(rows){const tb=$('#rows');tb.replaceChildren();if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.className='muted';td.textContent='Aún no hay paquetes enviados desde CI.';tr.append(td);tb.append(tr);return}for(const d of rows.slice(0,50)){const tr=document.createElement('tr');[d.run_id,d.repo,d.commit_id?.slice(0,12),d.hash_sha256?.slice(0,16)+'…',`${d.eventos_recibidos}/10`].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v||'—';if(i===2||i===3)td.className='mono';tr.append(td)});const status=document.createElement('td'),tag=document.createElement('span');tag.className=`tag ${d.liberado?'accepted':'rejected'}`;tag.textContent=d.liberado?'ACEPTADO':'RECHAZADO';status.append(tag);if(d.errores_qa?.length){const details=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('div');summary.textContent='Motivo';text.textContent=d.errores_qa.join(' ');details.append(summary,text);status.append(details)}tr.append(status);const date=document.createElement('td');date.textContent=new Date(d.fecha).toLocaleString('es-PE');tr.append(date);tb.append(tr)}}
+function renderPhases(phases){const tb=$('#phase-rows');tb.replaceChildren();for(const p of phases){const tr=document.createElement('tr');[p.phase,p.samples,p.average_elapsed_ms??'—',p.p95_elapsed_ms??'—',p.event_count,p.package_bytes,p.accepted,p.rejected].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.append(td)});tb.append(tr)}}
+function renderCommitAnalytics(rows){const now=Date.now(),start=new Date();start.setUTCHours(0,0,0,0);start.setUTCDate(start.getUTCDate()-6);const recent=rows.filter(d=>{const t=Date.parse(d.fecha);return Number.isFinite(t)&&t>=start.getTime()&&t<=now});const repos=new Map(),days=[];for(let i=0;i<7;i++){const x=new Date(start);x.setUTCDate(x.getUTCDate()+i);days.push({date:x.toISOString().slice(0,10),commits:0,seen:new Set()})}const all=new Set();for(const d of recent){let r=repos.get(d.repo);if(!r){r={commits:new Set(),builds:0,accepted:0,rejected:0,last:null};repos.set(d.repo,r)}if(d.commit_id){const key=d.repo+'|'+d.commit_id.toLowerCase();r.commits.add(d.commit_id.toLowerCase());all.add(key);const day=days.find(x=>x.date===new Date(d.fecha).toISOString().slice(0,10));if(day)day.seen.add(key)}r.builds++;if(d.liberado)r.accepted++;else r.rejected++;if(!r.last||Date.parse(d.fecha)>Date.parse(r.last))r.last=d.fecha}for(const x of days)x.commits=x.seen.size;document.querySelector('#commit-count').textContent=all.size;document.querySelector('#build-count').textContent=recent.length;document.querySelector('#commit-accepted').textContent=recent.filter(d=>d.liberado).length;document.querySelector('#repo-count').textContent=repos.size;svgChart('#commit-chart',days,'commits',700);const body=document.querySelector('#repo-commit-rows');body.replaceChildren();const list=[...repos.entries()].sort((a,b)=>b[1].builds-a[1].builds);if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Sin commits recibidos en los ultimos 7 dias.';tr.append(td);body.append(tr);return}for(const [name,r] of list){const tr=document.createElement('tr');[name,r.commits.size,r.builds,r.accepted,r.rejected,new Date(r.last).toLocaleString('es-PE')].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.append(td)});body.append(tr)}}
+async function refresh(){const[r,q,d,p]=await Promise.all([api('/api/metrics/runtime'),api('/api/metrics/quality'),api('/api/deployments?limit=500'),api('/api/metrics/phases')]);$('#req').textContent=r.http.requests_last_minute;$('#latency').textContent=`${r.http.p95_latency_ms_last_minute} ms`;$('#cpu').textContent=`${r.runtime.cpu_percent_process}%`;$('#memory').textContent=`${(r.runtime.memory_rss_bytes/1048576).toFixed(1)} MB`;$('#attempts').textContent=q.attempts;$('#accepted').textContent=q.accepted;$('#rejected').textContent=q.rejected;$('#errors').textContent=r.http.status_5xx_last_minute;$('#required').textContent=q.required_events_per_release;if(q.iso25023){$('#iso-sac').textContent=q.iso25023.S_Ac_1_G==null?'—':q.iso25023.S_Ac_1_G.toFixed(2);$('#iso-man').textContent=q.iso25023.M_An_1_G==null?'—':q.iso25023.M_An_1_G.toFixed(2);$('#iso-sin').textContent=q.iso25023.S_In_1_G==null?'—':q.iso25023.S_In_1_G.toFixed(2);}$('#updated').textContent=new Date(r.sampled_at).toLocaleTimeString('es-PE');svgChart('#request-chart',r.series,'requests',700);svgChart('#release-chart',r.series,'releases',470);renderRows(d);renderCommitAnalytics(d);renderPhases(p.phases);if(['admin','qa'].includes(currentUser?.role)){const runs=await api('/api/security/scenarios'),out=$('#scenario-out');if(runs.length){const list=document.createElement('ul');for(const r of runs.slice(-6).reverse()){const li=document.createElement('li');li.textContent=`${r.scenario}: ${r.passed?'DETECTADO':'FALLO'} · ${new Date(r.fecha).toLocaleString('es-PE')}`;list.append(li)}out.replaceChildren(list)}}}
+async function verify(){const v=await api('/api/ledger/verify');$('#ledger').textContent=v.valid?`Ledger válido · bloque ${v.height}`:`Ledger alterado · bloque ${v.brokenAt}`;$('#ledger').className='status '+(v.valid?'lime':'red')}
+async function runScenarios(){const button=$('#run-scenarios');button.disabled=true;try{const out=await api('/api/security/scenarios/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({})});const list=document.createElement('ul');for(const r of out.results){const li=document.createElement('li');li.textContent=`${r.scenario}: ${r.passed?'DETECTADO':'FALLO'} · datos productivos intactos`;list.append(li)}$('#scenario-out').replaceChildren(list);await refresh();await verify()}catch(e){$('#scenario-out').textContent=e.message}finally{button.disabled=false}}
+$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const error=$('#login-error');error.textContent='';try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:$('#username').value,password:$('#password').value})}),data=await r.json();if(!r.ok)throw Error(data.error||'No se pudo iniciar sesión.');sessionStorage.setItem(TOKEN,data.accessToken);setAuthenticated(data.user);$('#password').value='';await Promise.all([refresh(),verify()])}catch(err){error.textContent=err.message}});
+$('#logout').onclick=logout;$('#refresh').onclick=()=>refresh().catch(e=>{$('#ledger').textContent=e.message});$('#run-scenarios').onclick=runScenarios;
+async function boot(){const token=sessionStorage.getItem(TOKEN);if(!token)return;try{const user=await api('/api/auth/me');setAuthenticated(user);await Promise.all([refresh(),verify()])}catch{logout()}}
+boot();setInterval(()=>{if(currentUser)Promise.all([refresh(),verify()]).catch(()=>{})},10000);
+</script>
+</body></html>

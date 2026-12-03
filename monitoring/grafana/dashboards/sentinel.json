@@ -1,0 +1,28 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"reqps","color":{"mode":"palette-classic"}},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"single"}},"targets":[{"expr":"sum(rate(cicd_http_requests_total[5m]))","legendFormat":"requests/s","refId":"A"}],"title":"Carga HTTP · solicitudes por segundo","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"s","color":{"mode":"palette-classic"}},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"single"}},"targets":[{"expr":"histogram_quantile(0.95, sum(rate(cicd_http_request_duration_seconds_bucket[5m])) by (le))","legendFormat":"p95","refId":"A"}],"title":"Latencia p95 de API","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"percent","min":0,"max":100},"overrides":[]},"gridPos":{"h":7,"w":8,"x":0,"y":8},"id":3,"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"single"}},"targets":[{"expr":"cicd_process_cpu_percent","legendFormat":"proceso Node.js","refId":"A"}],"title":"CPU del proceso","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"bytes"},"overrides":[]},"gridPos":{"h":7,"w":8,"x":8,"y":8},"id":4,"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"single"}},"targets":[{"expr":"cicd_process_resident_memory_bytes","legendFormat":"RSS","refId":"A"}],"title":"Memoria residente","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"short","color":{"mode":"palette-classic"}},"overrides":[]},"gridPos":{"h":7,"w":8,"x":16,"y":8},"id":5,"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"single"}},"targets":[{"expr":"cicd_release_attempts_total","legendFormat":"{{decision}}","refId":"A"}],"title":"Gate QA · total acumulado","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"eps"},"overrides":[]},"gridPos":{"h":7,"w":24,"x":0,"y":15},"id":6,"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"single"}},"targets":[{"expr":"rate(cicd_release_events_received_total[5m])","legendFormat":"eventos de QA/s","refId":"A"}],"title":"Eventos de QA recibidos","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"ms"},"overrides":[]},"gridPos":{"h":7,"w":12,"x":0,"y":22},"id":7,"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"rate(cicd_ci_phase_duration_ms_sum[5m]) / clamp_min(rate(cicd_ci_phase_observations_total[5m]), 0.001)","legendFormat":"{{phase}}","refId":"A"}],"title":"Duración media por fase del gate","type":"timeseries"},
+    {"datasource":{"type":"prometheus","uid":"prometheus"},"fieldConfig":{"defaults":{"unit":"short","color":{"mode":"palette-classic"}},"overrides":[]},"gridPos":{"h":7,"w":12,"x":12,"y":22},"id":8,"options":{"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"cicd_security_scenario_results_total","legendFormat":"{{scenario}} / {{result}}","refId":"A"}],"title":"Ensayos de seguridad aislados","type":"timeseries"}
+  ],
+  "refresh": "15s",
+  "schemaVersion": 41,
+  "tags": ["sentinel", "ci-cd", "qa"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Sentinel · CI/CD Quality Gate",
+  "uid": "sentinel-cicd-quality-gate",
+  "version": 1
+}

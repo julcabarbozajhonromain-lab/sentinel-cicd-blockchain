@@ -1,0 +1,31 @@
+groups:
+  - name: sentinel-service
+    rules:
+      - alert: SentinelApiHighP95Latency
+        expr: histogram_quantile(0.95, sum(rate(cicd_http_request_duration_seconds_bucket[5m])) by (le)) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Sentinel p95 API latency is above 2 seconds
+      - alert: SentinelApiHighServerErrorRate
+        expr: sum(rate(cicd_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(cicd_http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5% of Sentinel HTTP responses are server errors
+      - alert: SentinelRejectedRelease
+        expr: increase(cicd_release_attempts_total{decision="rejected"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: CI submitted a package rejected by the QA gate
+      - alert: SentinelSecurityScenarioFailed
+        expr: increase(cicd_security_scenario_results_total{result="failed"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: An isolated security scenario failed to detect its test attack

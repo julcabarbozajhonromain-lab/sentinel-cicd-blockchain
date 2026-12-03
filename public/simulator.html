@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21448A">
+<title>Sentinel 3D · Simulador End-to-End</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/examples/jsm/"
+  }
+}
+</script>
+<style>
+:root{
+  --navy:#21448A;--navy-deep:#183166;--slate-dark:#263244;
+  --gold:#F7D154;--gold-hover:#F3C532;
+  --cream:#FDF9E7;--paper:#FFFFFF;--tint:#F5F7FA;--map-bg:#D5DEE9;
+  --line:#DDE4EE;--line-strong:#C2CEDE;
+  --ink:#1D304D;--muted:#64748B;
+  --green:#15803D;--green-bg:#ECFDF3;
+  --orange:#D97706;--orange-bg:#FFFBEB;
+  --red:#DC2626;--red-bg:#FEF2F2;
+  --mono:Consolas,"Cascadia Code",ui-monospace,monospace;
+  --sans:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.5 var(--sans);min-height:100vh}
+button,input,select{font:inherit}
+button{
+  color:var(--ink);background:var(--paper);border:1px solid var(--line-strong);
+  border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;
+  transition:background .15s,border-color .15s,transform .08s;
+}
+button:hover{background:var(--tint);border-color:var(--navy)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.btn-primary{
+  background:var(--gold);color:var(--navy-deep);border:1.5px solid #D9B02E;
+  font-weight:800;padding:8px 18px;border-radius:9px;box-shadow:0 2px 0 #D9B02E;
+}
+button.btn-primary:hover{background:var(--gold-hover)}
+.hidden{display:none!important}
+
+/* Top Navigation Bar */
+.topbar{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold);position:sticky;top:0;z-index:40}
+.topbar-inner{max-width:1480px;margin:auto;padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{width:32px;height:32px;border-radius:8px;background:#E86A2C;color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
+.brand-title{font-weight:900;font-size:15px;letter-spacing:.04em}
+.brand-sub{font:10px var(--mono);color:#BDD0F4;letter-spacing:.06em;text-transform:uppercase}
+.nav-tabs{display:flex;align-items:stretch;height:58px;gap:4px}
+.nav-tab{display:flex;align-items:center;padding:0 16px;color:#D7E4FA;text-decoration:none;font-weight:700;font-size:13px}
+.nav-tab:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-tab.active{background:var(--gold);color:var(--navy-deep)}
+.top-right{display:flex;align-items:center;gap:10px}
+.avatar-pill{background:var(--gold);color:var(--navy-deep);font-weight:800;font-size:11px;border-radius:99px;padding:4px 10px}
+.logout-btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);padding:5px 10px;font-size:11.5px}
+.logout-btn:hover{background:rgba(255,255,255,.22);border-color:#fff}
+
+/* Main Container */
+.shell{max-width:1480px;margin:auto;padding:20px 24px 32px}
+
+/* Login */
+.login-card{max-width:410px;margin:72px auto;background:var(--paper);border:1.5px solid var(--navy);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(24,49,102,.10)}
+.login-head{background:var(--gold);padding:11px 20px;border-bottom:1.5px solid var(--navy);font:700 11px var(--mono);letter-spacing:.09em;color:var(--navy-deep);text-transform:uppercase}
+.login-body{padding:24px}
+.login-body h1{margin:0 0 6px;font-size:21px;color:var(--navy-deep)}
+.login-body label{display:block;font:700 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 5px}
+.login-body input{width:100%;padding:10px 12px;border:1.5px solid var(--line-strong);border-radius:8px;background:var(--tint);color:var(--ink)}
+.login-body button{width:100%;margin-top:18px}
+
+/* Compact Control Header */
+.toolbar{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:12px 16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(24,49,102,.04);
+}
+.toolbar-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.toolbar-label{font:700 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scenario-select{
+  padding:8px 12px;border:1.5px solid var(--line-strong);border-radius:9px;
+  background:var(--tint);color:var(--navy-deep);font-weight:700;font-size:13px;min-width:290px;cursor:pointer;
+}
+.scenario-select:focus{outline:2px solid var(--navy);background:#fff}
+.mode-switch{
+  display:inline-flex;background:var(--tint);border:1.5px solid var(--line-strong);
+  border-radius:9px;padding:3px;gap:3px;
+}
+.mode-switch button{border:0;background:transparent;padding:6px 13px;font-size:12px;border-radius:6px;color:var(--muted);font-weight:700}
+.mode-switch button.active-post{background:var(--navy);color:#fff}
+.mode-switch button.active-pre{background:var(--orange);color:#fff}
+
+/* Clean 2-Column Executive Layout */
+.workspace{display:grid;grid-template-columns:1fr 375px;gap:16px;align-items:start}
+
+/* Left: Spacious 3D Stage Card */
+.stage-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  overflow:hidden;box-shadow:0 6px 20px rgba(24,49,102,.06);
+}
+.stage-wrap{position:relative;background:var(--map-bg);height:560px;overflow:hidden}
+.stage-wrap:fullscreen{height:100vh}
+#webgl-host{position:absolute;inset:0;width:100%;height:100%}
+
+.hud-top-left{
+  position:absolute;top:14px;left:14px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+.hud-top-right{
+  position:absolute;top:14px;right:14px;z-index:20;
+  display:inline-flex;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);
+  border:1px solid var(--line-strong);border-radius:9px;padding:3px;gap:2px;
+  box-shadow:0 3px 10px rgba(24,49,102,.10);
+}
+.hud-top-right button{border:0;background:transparent;padding:5px 9px;font-size:11px;border-radius:6px;color:var(--ink)}
+.hud-top-right button:hover{background:var(--tint)}
+.hud-top-right button.active-cam{background:var(--navy);color:#fff}
+
+.pill{font:700 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.92);border:1px solid var(--line-strong);color:var(--navy-deep)}
+.pill.ok{background:var(--green-bg);color:var(--green);border-color:#9EE0B5}
+.pill.warn{background:var(--orange-bg);color:var(--orange);border-color:#FCD34D}
+.pill.bad{background:var(--red-bg);color:var(--red);border-color:#FCA5A5}
+
+.stage-footer{
+  padding:12px 16px;background:var(--paper);border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.playback{display:flex;align-items:center;gap:8px}
+.step-dots{display:flex;gap:6px;align-items:center;margin-left:8px}
+.step-dot{width:26px;height:7px;border-radius:99px;background:#DDE4EE;border:0;padding:0;cursor:pointer}
+.step-dot.done{background:var(--navy)}
+.step-dot.active{background:var(--gold);border:1px solid var(--navy)}
+.step-dot.danger{background:var(--red)}
+.step-dot.warn{background:var(--orange)}
+
+/* Floating 3D Labels (Clean Minimal Cards) */
+.label3d{
+  background:rgba(255,255,255,.95);border:1.5px solid var(--navy);border-radius:8px;
+  padding:4px 9px;text-align:center;pointer-events:none;white-space:nowrap;
+  box-shadow:0 4px 12px rgba(24,49,102,.14);
+}
+.label3d .t{font:800 11px var(--sans);color:var(--navy-deep)}
+.label3d .s{font:600 9.5px var(--mono);color:var(--muted)}
+.label3d.ok{border-color:var(--green)}.label3d.ok .t{color:var(--green)}
+.label3d.cyan{border-color:#0E7490}.label3d.cyan .t{color:#0E7490}
+.label3d.warn{border-color:var(--orange);background:#FFFBEB}.label3d.warn .t{color:var(--orange)}
+.label3d.danger{border-color:var(--red);background:#FEF2F2}.label3d.danger .t{color:var(--red)}
+
+/* Right: Clean Tabbed Inspector */
+.inspector-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  overflow:hidden;box-shadow:0 6px 20px rgba(24,49,102,.06);
+}
+.tab-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);background:var(--tint);
+  border-bottom:1px solid var(--line);padding:5px;gap:4px;
+}
+.tab-btn{
+  border:0;background:transparent;padding:8px 6px;font-size:12px;font-weight:700;
+  color:var(--muted);border-radius:8px;
+}
+.tab-btn:hover{color:var(--navy-deep);background:rgba(255,255,255,.6)}
+.tab-btn.active{background:var(--paper);color:var(--navy-deep);box-shadow:0 1px 4px rgba(24,49,102,.10)}
+
+.tab-body{padding:18px;display:flex;flex-direction:column;gap:16px}
+.step-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.step-title{margin:6px 0 6px;font-size:17px;font-weight:800;color:var(--navy-deep);line-height:1.25}
+.step-desc{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+
+/* Clean ISO 25023 Stack */
+.iso-list{display:flex;flex-direction:column;gap:10px}
+.iso-row{
+  background:var(--tint);border:1px solid var(--line);border-radius:10px;
+  padding:11px 13px;
+}
+.iso-row-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.iso-name{font-weight:700;font-size:12.5px;color:var(--navy-deep)}
+.iso-name small{display:block;font:600 10px var(--mono);color:var(--muted)}
+.iso-score{text-align:right}
+.iso-score b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--navy-deep)}
+.iso-score small{display:block;font:600 10px var(--mono);color:var(--muted)}
+.iso-bar{height:5px;background:#DCE4EE;border-radius:99px;overflow:hidden;margin-top:7px}
+.iso-bar > i{display:block;height:100%;background:var(--navy);transition:width .35s,background .3s}
+.iso-bar > i.ok{background:var(--green)}
+.iso-bar > i.warn{background:var(--orange)}
+.iso-bar > i.bad{background:var(--red)}
+
+/* Key-Value Clean Table */
+.kv{display:grid;grid-template-columns:110px 1fr;gap:7px 10px;font-size:11.5px}
+.kv .k{color:var(--muted);font-weight:600}
+.kv .v{font-family:var(--mono);word-break:break-all;color:var(--ink);font-weight:600}
+.v.ok{color:var(--green)}.v.bad{color:var(--red)}.v.warn{color:var(--orange)}
+
+/* 10 Events List */
+.ev-list{display:grid;grid-template-columns:1fr;gap:5px}
+.ev-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--tint);border:1px solid var(--line);border-radius:7px;
+  padding:6px 10px;font:600 11px var(--mono);color:var(--muted);
+}
+.ev-item.ok{background:var(--green-bg);border-color:#A5E0B9;color:var(--green)}
+.ev-item.bad{background:var(--red-bg);border-color:#FCA5A5;color:var(--red)}
+
+/* Compare Table */
+.compare-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.compare-table th,.compare-table td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.compare-table th{font:700 10px var(--mono);color:var(--muted);text-transform:uppercase}
+
+@media(max-width:1080px){
+  .workspace{grid-template-columns:1fr}
+  .stage-wrap{height:440px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">S</div>
+      <div>
+        <div class="brand-title">SENTINEL</div>
+        <div class="brand-sub">Simulador CI/CD + Blockchain</div>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Navegación">
+      <span class="nav-tab active">Simulador 3D</span>
+      <a class="nav-tab" href="/">Panel Principal</a>
+    </nav>
+    <div class="top-right">
+      <span id="who" class="avatar-pill hidden"></span>
+      <button id="logout" class="logout-btn hidden" type="button">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- Login -->
+  <section id="login-view" class="login-card">
+    <div class="login-head">CONTROL DE ACCESO · SENTINEL</div>
+    <div class="login-body">
+      <h1>Iniciar sesión</h1>
+      <p style="margin:0;color:var(--muted);font-size:12.5px">Ingresa con tu cuenta para ejecutar el simulador criptográfico aislado.</p>
+      <form id="login-form">
+        <label for="username">Usuario</label>
+        <input id="username" autocomplete="username" required>
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn-primary">Entrar →</button>
+        <p id="login-error" style="color:var(--red);font-size:12px;margin-top:8px" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Simulator Workspace -->
+  <div id="sim-view" class="hidden">
+    <!-- Single Clean Toolbar -->
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <span class="toolbar-label">Escenario</span>
+        <select id="scenario-select" class="scenario-select" aria-label="Seleccionar escenario"></select>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Modo experimental">
+        <button id="mode-pre" type="button">Pretest · Sin Blockchain</button>
+        <button id="mode-post" type="button" class="active-post">Postest · Con Blockchain</button>
+      </div>
+    </section>
+
+    <!-- 2-Column Clean Workspace -->
+    <section class="workspace">
+      <!-- Left: Hero 3D Stage -->
+      <div class="stage-card">
+        <div class="stage-wrap" id="stage-wrap">
+          <div id="webgl-host"></div>
+
+          <div class="hud-top-left">
+            <span id="hud-mode-badge" class="pill ok">POSTEST · BLOCKCHAIN</span>
+            <span id="hud-decision" class="pill">Listo</span>
+          </div>
+
+          <div class="hud-top-right">
+            <button id="btn-cam-drone" type="button" class="active-cam">Dron</button>
+            <button id="btn-cam-hawk" type="button">Halcón</button>
+            <button id="btn-cam-follow" type="button">Seguir</button>
+            <button id="btn-fullscreen" type="button" title="Pantalla completa">⛶</button>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="playback">
+            <button id="btn-pause" type="button" disabled>Pausa</button>
+            <button id="btn-prev" type="button" disabled>◀</button>
+            <button id="btn-next" type="button" disabled>▶</button>
+            <div class="step-dots" id="step-dots"></div>
+          </div>
+          <button id="btn-run" type="button" class="btn-primary">▶ Ejecutar simulación</button>
+        </div>
+      </div>
+
+      <!-- Right: Clean 3-Tab Inspector -->
+      <aside class="inspector-card">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-tab="resumen" type="button">Resumen</button>
+          <button class="tab-btn" data-tab="auditoria" type="button">Auditoría QA</button>
+          <button class="tab-btn" data-tab="comparar" type="button">O₁ vs O₂</button>
+        </div>
+
+        <!-- Tab 1: Resumen (Clean & Executive) -->
+        <div class="tab-body" id="tab-resumen">
+          <div>
+            <div class="step-header">
+              <span id="step-origin" class="pill">Esperando ejecución</span>
+              <span id="hud-step-counter" style="font:700 11px var(--mono);color:var(--muted)">0 / 6</span>
+            </div>
+            <h2 class="step-title" id="step-title">Listo para simular</h2>
+            <p class="step-desc" id="step-summary">Elige un escenario arriba y pulsa <b>Ejecutar simulación</b> para ver la verificación criptográfica real paso a paso.</p>
+          </div>
+
+          <div class="iso-list" aria-label="Indicadores ISO/IEC 25023:2016">
+            <div class="iso-row">
+              <div class="iso-row-top">
+                <div class="iso-name">Pista de auditoría<small>SAc-1-G · X = A / B</small></div>
+                <div class="iso-score"><b id="m-sac">—</b><small id="f-sac">sin datos</small></div>
+              </div>
+              <div class="iso-bar"><i id="b-sac" style="width:0%"></i></div>
+            </div>
+            <div class="iso-row">
+              <div class="iso-row-top">
+                <div class="iso-name">Registros del sistema<small>MAn-1-G · X = A / B</small></div>
+                <div class="iso-score"><b id="m-man">—</b><small id="f-man">sin datos</small></div>
+              </div>
+              <div class="iso-bar"><i id="b-man" style="width:0%"></i></div>
+            </div>
+            <div class="iso-row">
+              <div class="iso-row-top">
+                <div class="iso-name">Integridad de artefactos<small>SIn-1-G · X = 1 − A / B</small></div>
+                <div class="iso-score"><b id="m-sin">—</b><small id="f-sin">sin datos</small></div>
+              </div>
+              <div class="iso-bar"><i id="b-sin" style="width:0%"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Auditoría QA (10 Events + Real Crypto) -->
+        <div class="tab-body hidden" id="tab-auditoria">
+          <div>
+            <div style="font:700 11px var(--mono);color:var(--muted);text-transform:uppercase;margin-bottom:8px">Evidencia Criptográfica Real</div>
+            <div class="kv" id="crypto-kv">
+              <div class="k">SHA-256 Build</div><div class="v">—</div>
+              <div class="k">SHA-256 Recibido</div><div class="v">—</div>
+              <div class="k">Bloque Ledger</div><div class="v">—</div>
+              <div class="k">Decisión</div><div class="v">—</div>
+            </div>
+          </div>
+          <div>
+            <div style="font:700 11px var(--mono);color:var(--muted);text-transform:uppercase;margin-bottom:8px">10 Eventos QA Obligatorios</div>
+            <div class="ev-list" id="ev-grid"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Comparar O1 vs O2 -->
+        <div class="tab-body hidden" id="tab-comparar">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <span style="font-size:12.5px;color:var(--muted)">Compara el escenario actual sin y con blockchain.</span>
+            <button id="btn-compare" type="button" style="font-size:11.5px;padding:6px 10px">Actualizar</button>
+          </div>
+          <div id="compare-content" style="font-size:12.5px;color:var(--muted)">Pulsa Actualizar para ejecutar Pretest y Postest en paralelo.</div>
+        </div>
+      </aside>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="/simulator-3d.js"></script>
+</body>
+</html>

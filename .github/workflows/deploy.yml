@@ -1,0 +1,50 @@
+name: release-integrity-gate
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-package:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Instalar dependencias fijadas
+        run: npm ci
+      - name: QA automatizado
+        run: npm test
+      - name: Revisar dependencias de producción
+        run: npm audit --omit=dev
+      - name: Crear paquete desde el commit exacto
+        run: git archive --format=tar "$GITHUB_SHA" | gzip -n > release.tar.gz
+      - name: Generar diez eventos QA ligados al digest del paquete
+        run: node scripts/create-ci-evidence.js release.tar.gz "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" release-evidence.json
+      - name: Enviar paquete y evidencia a la puerta de integridad
+        env:
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          INTEGRITY_API_URL: ${{ secrets.INTEGRITY_API_URL }}
+        run: node scripts/submit-release.js release.tar.gz release-evidence.json "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+      - name: Descargar otra vez el paquete aprobado y comprobar el digest
+        env:
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          INTEGRITY_API_URL: ${{ secrets.INTEGRITY_API_URL }}
+        run: |
+          DIGEST=$(node -p "require('./release-evidence.json').artifactSha256")
+          node scripts/fetch-release.js "$DIGEST" verified-release.tar.gz "$INTEGRITY_API_URL"
+      - name: Publicar paquete aprobado como artefacto del workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-release-${{ github.run_id }}
+          path: verified-release.tar.gz
+          if-no-files-found: error
+          retention-days: 30

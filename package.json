@@ -1,0 +1,22 @@
+{
+  "name": "cicd-blockchain-integrity",
+  "version": "1.0.0",
+  "description": "Puerta de QA para artefactos CI/CD con evidencia de eventos, SHA-256, registro firmado y métricas Prometheus",
+  "main": "src/server.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "evidence:create": "node scripts/create-ci-evidence.js",
+    "release:submit": "node scripts/submit-release.js",
+    "release:fetch": "node scripts/fetch-release.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "three": "^0.187.0"
+  }
+}

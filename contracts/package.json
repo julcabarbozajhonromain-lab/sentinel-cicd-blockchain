@@ -1,0 +1,6 @@
+{
+  "name": "artifact-registry-contract",
+  "private": true,
+  "scripts": { "node": "hardhat node", "compile": "hardhat compile", "deploy": "hardhat run deploy.js --network localhost" },
+  "devDependencies": { "hardhat": "^2.22.0" }
+}
